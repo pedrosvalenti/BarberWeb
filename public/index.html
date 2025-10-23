@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barbearia Estilo — Cuidando do seu visual</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <!-- Navbar -->
+  <header class="bg-white shadow sticky top-0 z-50">
+    <nav class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+      <h1 class="text-2xl font-bold text-gray-900">Barbearia <span class="text-yellow-500">Estilo</span></h1>
+      <ul class="hidden md:flex gap-6">
+        <li><a href="#home" class="hover:text-yellow-500">Início</a></li>
+        <li><a href="#services" class="hover:text-yellow-500">Serviços</a></li>
+        <li><a href="#team" class="hover:text-yellow-500">Equipe</a></li>
+        <li><a href="#contact" class="hover:text-yellow-500">Contato</a></li>
+      </ul>
+      <a href="/admin.html" class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600">Painel Admin</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section id="home" class="relative bg-gray-900 text-white">
+    <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1616762741370-ecb6cc380d4a')] bg-cover bg-center opacity-40"></div>
+    <div class="relative max-w-5xl mx-auto text-center py-32 px-4">
+      <h2 class="text-4xl md:text-5xl font-bold mb-4">Seu estilo, nossa arte.</h2>
+      <p class="text-lg md:text-xl mb-6">Cortes modernos, barbas impecáveis e um atendimento que faz você se sentir em casa.</p>
+      <a href="#services" class="bg-yellow-500 text-white px-6 py-3 rounded font-medium hover:bg-yellow-600">Conheça nossos serviços</a>
+    </div>
+  </section>
+
+  <!-- Serviços -->
+  <section id="services" class="max-w-6xl mx-auto py-20 px-6">
+    <h2 class="text-3xl font-bold text-center mb-12">Nossos Serviços</h2>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition">
+        <img src="https://images.unsplash.com/photo-1618354691373-d851c5c1eab5" class="rounded mb-4 h-48 w-full object-cover" alt="Corte de cabelo" />
+        <h3 class="text-xl font-semibold mb-2">Corte Masculino</h3>
+        <p class="text-gray-600">Corte moderno, clássico ou personalizado. Feito com precisão e estilo.</p>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition">
+        <img src="https://images.unsplash.com/photo-1605497788044-5a32c7078486" class="rounded mb-4 h-48 w-full object-cover" alt="Barba" />
+        <h3 class="text-xl font-semibold mb-2">Barba Completa</h3>
+        <p class="text-gray-600">Modelagem, navalha e hidratação para um visual impecável.</p>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition">
+        <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9" class="rounded mb-4 h-48 w-full object-cover" alt="Tratamento" />
+        <h3 class="text-xl font-semibold mb-2">Tratamentos</h3>
+        <p class="text-gray-600">Cuide do cabelo e da barba com nossos produtos de alta qualidade.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Equipe -->
+  <section id="team" class="bg-gray-100 py-20 px-6">
+    <div class="max-w-6xl mx-auto">
+      <h2 class="text-3xl font-bold text-center mb-12">Nossa Equipe</h2>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="text-center bg-white p-6 rounded shadow">
+          <img src="https://images.unsplash.com/photo-1621605815971-42a1b4ed4d9f" class="rounded-full w-32 h-32 mx-auto mb-4 object-cover" alt="Barbeiro" />
+          <h3 class="text-xl font-semibold">Carlos Silva</h3>
+          <p class="text-gray-600">Especialista em cortes clássicos</p>
+        </div>
+        <div class="text-center bg-white p-6 rounded shadow">
+          <img src="https://images.unsplash.com/photo-1588692049070-8b75a5a5cb57" class="rounded-full w-32 h-32 mx-auto mb-4 object-cover" alt="Barbeiro" />
+          <h3 class="text-xl font-semibold">João Pereira</h3>
+          <p class="text-gray-600">Mestre das barbas e navalha</p>
+        </div>
+        <div class="text-center bg-white p-6 rounded shadow">
+          <img src="https://images.unsplash.com/photo-1600181951621-3b1b0b9d01c1" class="rounded-full w-32 h-32 mx-auto mb-4 object-cover" alt="Barbeiro" />
+          <h3 class="text-xl font-semibold">André Souza</h3>
+          <p class="text-gray-600">Designer de estilo moderno</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contato -->
+  <section id="contact" class="max-w-6xl mx-auto py-20 px-6">
+    <h2 class="text-3xl font-bold text-center mb-8">Entre em Contato</h2>
+    <div class="grid md:grid-cols-2 gap-10">
+      <form class="bg-white p-6 rounded shadow">
+        <input type="text" placeholder="Seu nome" class="w-full border px-3 py-2 rounded mb-3" required />
+        <input type="email" placeholder="Seu e-mail" class="w-full border px-3 py-2 rounded mb-3" required />
+        <textarea placeholder="Sua mensagem" rows="4" class="w-full border px-3 py-2 rounded mb-3" required></textarea>
+        <button class="w-full bg-yellow-500 text-white py-2 rounded hover:bg-yellow-600">Enviar</button>
+      </form>
+      <div class="flex flex-col justify-center">
+        <p class="text-gray-700 mb-4">📍 Rua dos Barbeiros, 123 - São Paulo, SP</p>
+        <p class="text-gray-700 mb-4">📞 (11) 99999-9999</p>
+        <p class="text-gray-700 mb-4">🕒 Segunda a Sábado - 9h às 19h</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-gray-400 text-center py-6 mt-10">
+    <p>© 2025 Barbearia Estilo — Todos os direitos reservados.</p>
+  </footer>
+</body>
+</html>

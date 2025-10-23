@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel do Barbeiro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+  <nav class="bg-black text-white p-4 flex justify-between items-center">
+    <h1 class="text-2xl font-bold">💈 Painel do Barbeiro</h1>
+    <button id="logout" class="bg-red-500 px-4 py-2 rounded">Sair</button>
+  </nav>
+
+  <main class="flex-1 p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+    <!-- Cadastrar Agendamento -->
+    <section class="bg-white shadow-md rounded-2xl p-6">
+      <h2 class="text-xl font-semibold mb-4">📅 Novo Agendamento</h2>
+      <form id="formAgendamento" class="space-y-3">
+        <input type="text" name="cliente_nome" placeholder="Nome do Cliente" class="w-full border p-2 rounded" required>
+        <input type="date" name="data" class="w-full border p-2 rounded" required>
+        <input type="time" name="hora" class="w-full border p-2 rounded" required>
+        <input type="text" name="servico" placeholder="Serviço" class="w-full border p-2 rounded" required>
+        <button class="bg-black text-white px-4 py-2 rounded hover:bg-gray-800 w-full">Cadastrar</button>
+      </form>
+    </section>
+
+    <!-- Cadastrar Novo Barbeiro -->
+    <section class="bg-white shadow-md rounded-2xl p-6">
+      <h2 class="text-xl font-semibold mb-4">💈 Novo Barbeiro</h2>
+      <form id="formBarbeiro" class="space-y-3">
+        <input type="text" name="nome" placeholder="Nome" class="w-full border p-2 rounded" required>
+        <input type="email" name="email" placeholder="E-mail" class="w-full border p-2 rounded" required>
+        <input type="password" name="senha" placeholder="Senha" class="w-full border p-2 rounded" required>
+        <button class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 w-full">Cadastrar</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Lista de Agendamentos -->
+  <section class="bg-white shadow-md rounded-2xl p-6 m-8">
+    <h2 class="text-xl font-semibold mb-4">📆 Agendamentos da Semana</h2>
+    <table class="w-full text-left border">
+      <thead class="bg-gray-200">
+        <tr>
+          <th class="p-2">Cliente</th>
+          <th class="p-2">Data</th>
+          <th class="p-2">Hora</th>
+          <th class="p-2">Serviço</th>
+        </tr>
+      </thead>
+      <tbody id="tabelaAgendamentos"></tbody>
+    </table>
+  </section>
+
+  <script src="/js/painel.js"></script>
+</body>
+</html>

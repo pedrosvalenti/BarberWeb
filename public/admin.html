@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Painel Admin - Barbearia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+  <div class="max-w-6xl mx-auto p-6">
+    <header class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl font-bold">Painel da Barbearia</h1>
+      <div id="user-area" class="flex items-center gap-4">
+        <input id="datePicker" type="date" class="border rounded px-3 py-2" />
+        <button id="btn-logout" class="hidden bg-red-500 text-white px-4 py-2 rounded">Sair</button>
+      </div>
+    </header>
+
+    <!-- Login -->
+    <div id="loginBox" class="max-w-md mx-auto bg-white p-6 rounded shadow">
+      <h2 class="text-xl font-semibold mb-4">Login do Barbeiro</h2>
+      <label class="block mb-2">Email</label>
+      <input id="loginEmail" type="email" class="w-full border px-3 py-2 rounded mb-3" />
+      <label class="block mb-2">Senha</label>
+      <input id="loginPassword" type="password" class="w-full border px-3 py-2 rounded mb-4" />
+      <button id="btnLogin" class="w-full bg-blue-600 text-white py-2 rounded">Entrar</button>
+      <p id="loginMsg" class="text-sm text-red-500 mt-2"></p>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="hidden">
+      <section class="mb-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold">Agenda do dia: <span id="currentDate" class="font-medium"></span></h2>
+          <div class="flex items-center gap-2">
+            <select id="barberSelect" class="border px-3 py-2 rounded"></select>
+            <button id="btnAdd" class="bg-green-600 text-white px-4 py-2 rounded">Novo Agendamento</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabela horário -->
+      <div class="bg-white p-4 rounded shadow">
+        <div id="timeGrid" class="grid grid-cols-1 gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de criação / edição -->
+  <div id="modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center">
+    <div class="bg-white p-6 rounded w-full max-w-lg">
+      <h3 id="modalTitle" class="text-lg font-semibold mb-3">Novo Agendamento</h3>
+      <div class="grid grid-cols-1 gap-2">
+        <label>Cliente (nome)</label>
+        <input id="m_client_name" class="border px-3 py-2 rounded" />
+        <label>Barbeiro</label>
+        <select id="m_barber_id" class="border px-3 py-2 rounded"></select>
+        <div class="flex gap-2">
+          <div class="flex-1">
+            <label>Data</label>
+            <input id="m_date" type="date" class="border px-3 py-2 rounded" />
+          </div>
+          <div class="flex-1">
+            <label>Início</label>
+            <input id="m_start" type="time" class="border px-3 py-2 rounded" />
+          </div>
+          <div class="flex-1">
+            <label>Fim</label>
+            <input id="m_end" type="time" class="border px-3 py-2 rounded" />
+          </div>
+        </div>
+        <label>Serviço</label>
+        <input id="m_service" class="border px-3 py-2 rounded" />
+        <label>Notas</label>
+        <textarea id="m_notes" class="border px-3 py-2 rounded"></textarea>
+
+        <div class="flex justify-end gap-2 mt-3">
+          <button id="m_cancel" class="px-4 py-2 rounded border">Cancelar</button>
+          <button id="m_save" class="px-4 py-2 rounded bg-blue-600 text-white">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/*
+ Frontend JS (consome a API)
+ Regras de cores:
+  - CONFIRMED -> verde
+  - PENDING -> amarelo
+  - CANCELLED -> vermelho
+*/
+const API = (window.location.hostname === 'localhost') ? 'http://localhost:3333/api' : 'http://localhost:3333/api'; // ajuste se necessário
+
+// Elements
+const loginBox = document.getElementById('loginBox');
+const dashboard = document.getElementById('dashboard');
+const btnLogin = document.getElementById('btnLogin');
+const loginEmail = document.getElementById('loginEmail');
+const loginPassword = document.getElementById('loginPassword');
+const loginMsg = document.getElementById('loginMsg');
+const btnLogout = document.getElementById('btn-logout');
+const datePicker = document.getElementById('datePicker');
+const currentDateEl = document.getElementById('currentDate');
+const timeGrid = document.getElementById('timeGrid');
+const barberSelect = document.getElementById('barberSelect');
+const btnAdd = document.getElementById('btnAdd');
+const modal = document.getElementById('modal');
+const m_client_name = document.getElementById('m_client_name');
+const m_barber_id = document.getElementById('m_barber_id');
+const m_date = document.getElementById('m_date');
+const m_start = document.getElementById('m_start');
+const m_end = document.getElementById('m_end');
+const m_service = document.getElementById('m_service');
+const m_notes = document.getElementById('m_notes');
+const m_cancel = document.getElementById('m_cancel');
+const m_save = document.getElementById('m_save');
+const btnLogoutVisible = document.getElementById('btn-logout');
+
+let token = localStorage.getItem('token') || null;
+let editingAppointment = null;
+
+// Inicialização
+(function init(){
+  const today = new Date().toISOString().slice(0,10);
+  datePicker.value = today;
+  m_date.value = today;
+  if(token) {
+    showDashboard();
+  } else {
+    showLogin();
+  }
+  datePicker.addEventListener('change', loadAppointments);
+  btnLogin.addEventListener('click', handleLogin);
+  btnLogoutVisible.addEventListener('click', handleLogout);
+  btnAdd.addEventListener('click', ()=> openModal(null));
+  m_cancel.addEventListener('click', closeModal);
+  m_save.addEventListener('click', saveModal);
+})();
+
+function authHeaders() {
+  return { 'Content-Type':'application/json', 'Authorization': 'Bearer ' + token };
+}
+
+async function handleLogin(){
+  const email = loginEmail.value.trim();
+  const password = loginPassword.value.trim();
+  loginMsg.textContent = '';
+  if(!email || !password) { loginMsg.textContent = 'Preencha email e senha.'; return; }
+  try {
+    const res = await fetch(API + '/login', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      loginMsg.textContent = err.error || 'Erro no login';
+      return;
+    }
+const data = await res.json();
+token = data.token;
+localStorage.setItem('token', token);
+
+// Redireciona para o painel protegido
+window.location.href = '/painel.html';
+  } catch (e) {
+    loginMsg.textContent = 'Erro de conexão.';
+    console.error(e);
+  }
+}
+
+function handleLogout(){
+  token = null;
+  localStorage.removeItem('token');
+  showLogin();
+}
+
+function showLogin(){
+  loginBox.classList.remove('hidden');
+  dashboard.classList.add('hidden');
+  btnLogoutVisible.classList.add('hidden');
+}
+
+function showDashboard(){
+  loginBox.classList.add('hidden');
+  dashboard.classList.remove('hidden');
+  btnLogoutVisible.classList.remove('hidden');
+  // carregar barbeiros e agenda do dia
+  loadBarbers();
+  loadAppointments();
+}
+
+async function loadBarbers(){
+  try {
+    const res = await fetch(API + '/barbers', { headers: authHeaders() });
+    const arr = await res.json();
+    barberSelect.innerHTML = '';
+    m_barber_id.innerHTML = '';
+    arr.forEach(b => {
+      const o = document.createElement('option');
+      o.value = b.id; o.textContent = b.name;
+      barberSelect.appendChild(o);
+      const o2 = o.cloneNode(true);
+      m_barber_id.appendChild(o2);
+    });
+  } catch (e) { console.error(e); }
+}
+
+async function loadAppointments(){
+  const day = datePicker.value;
+  currentDateEl.textContent = day;
+  timeGrid.innerHTML = ''; // limpar
+  // gerar linhas de horário (ex: das 08:00 às 18:00, 30-minutos por slot)
+  const startHour = 8, endHour = 18;
+  const slots = [];
+  for(let h = startHour; h < endHour; h++){
+    slots.push(`${String(h).padStart(2,'0')}:00`);
+    slots.push(`${String(h).padStart(2,'0')}:30`);
+  }
+  slots.push(`${String(endHour).padStart(2,'0')}:00`);
+
+  // criar UI básica do grid e then preencher com agendamentos
+  const res = await fetch(API + '/appointments?date=' + day, { headers: authHeaders() });
+  if (!res.ok) {
+    console.error('Erro ao buscar agendamentos');
+    return;
+  }
+  const data = await res.json();
+  const appts = data.appointments || [];
+
+  // para cada slot, renderize as linhas e inclua agendamentos que comecem naquele horário
+  slots.forEach(slot => {
+    const row = document.createElement('div');
+    row.className = 'flex items-center gap-4 p-3 border rounded';
+    const timeBox = document.createElement('div');
+    timeBox.className = 'w-24 text-sm font-mono text-gray-700';
+    timeBox.textContent = slot;
+    const content = document.createElement('div');
+    content.className = 'flex-1';
+    // procurar agendamento que comece nesse slot
+    const match = appts.find(a => a.start_time.substring(0,5) === slot);
+    if (match) {
+      const status = match.status;
+      const card = document.createElement('div');
+      card.className = 'p-3 rounded flex items-center justify-between gap-4';
+      card.style.borderLeft = '4px solid';
+      // cores
+      if(status === 'CONFIRMED'){
+        card.style.background = '#ecfdf5';
+        card.style.borderLeftColor = '#059669';
+      } else if(status === 'PENDING'){
+        card.style.background = '#fffbeb';
+        card.style.borderLeftColor = '#f59e0b';
+      } else if(status === 'CANCELLED'){
+        card.style.background = '#fff1f2';
+        card.style.borderLeftColor = '#ef4444';
+      }
+
+      const left = document.createElement('div');
+      left.innerHTML = `<div class="font-semibold">${escapeHtml(match.client_name)}</div>
+                        <div class="text-sm text-gray-600">${escapeHtml(match.service||'—')} — ${match.barber_name}</div>
+                        <div class="text-xs text-gray-500"> ${match.start_time.substring(0,5)} - ${match.end_time.substring(0,5)}</div>`;
+      const actions = document.createElement('div');
+      actions.className = 'flex gap-2';
+      // Confirmar / Pendente / Cancelar
+      const btnConfirm = createSmallBtn('Conf.', async () => updateStatus(match.id, 'CONFIRMED'));
+      const btnPend = createSmallBtn('Pend.', async () => updateStatus(match.id, 'PENDING'));
+      const btnCancel = createSmallBtn('Canc.', async () => updateStatus(match.id, 'CANCELLED'));
+      const btnEdit = createSmallBtn('Editar', () => openModal(match));
+      actions.append(btnEdit, btnConfirm, btnPend, btnCancel);
+
+      card.append(left, actions);
+      content.appendChild(card);
+    } else {
+      // slot vazio -> botão para criar
+      const btn = document.createElement('button');
+      btn.className = 'px-3 py-2 border rounded text-sm';
+      btn.textContent = 'Agendar';
+      btn.addEventListener('click', () => {
+        openModal({
+          date: datePicker.value,
+          start_time: slot,
+          end_time: addThirtyMinutes(slot)
+        });
+      });
+      content.appendChild(btn);
+    }
+
+    row.append(timeBox, content);
+    timeGrid.appendChild(row);
+  });
+}
+
+// util helpers
+function createSmallBtn(text, fn){
+  const b = document.createElement('button');
+  b.className = 'px-2 py-1 text-sm border rounded bg-white';
+  b.textContent = text;
+  b.addEventListener('click', fn);
+  return b;
+}
+
+function addThirtyMinutes(t){
+  const [hh, mm] = t.split(':').map(Number);
+  const d = new Date();
+  d.setHours(hh); d.setMinutes(mm + 30);
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function escapeHtml(s){ if(!s) return ''; return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+// abrir modal para novo ou editar
+function openModal(appt){
+  editingAppointment = appt && appt.id ? appt : null;
+  document.getElementById('modalTitle').textContent = editingAppointment ? 'Editar Agendamento' : 'Novo Agendamento';
+  m_client_name.value = appt?.client_name || '';
+  m_barber_id.value = appt?.barber_id || barberSelect.value || (m_barber_id.options[0] && m_barber_id.options[0].value);
+  m_date.value = appt?.date || datePicker.value;
+  m_start.value = appt?.start_time?.substring(0,5) || appt?.start_time || '';
+  m_end.value = appt?.end_time?.substring(0,5) || appt?.end_time || '';
+  m_service.value = appt?.service || '';
+  m_notes.value = appt?.notes || '';
+  modal.classList.remove('hidden');
+  modal.style.display = 'flex';
+}
+
+// fechar
+function closeModal(){
+  modal.classList.add('hidden');
+  modal.style.display = 'none';
+  editingAppointment = null;
+}
+
+// salvar (create ou update)
+async function saveModal(){
+  const payload = {
+    client_name: m_client_name.value.trim(),
+    barber_id: m_barber_id.value,
+    date: m_date.value,
+    start_time: m_start.value,
+    end_time: m_end.value,
+    service: m_service.value,
+    notes: m_notes.value
+  };
+  try {
+    if(editingAppointment){
+      const res = await fetch(API + '/appointments/' + editingAppointment.id, {
+        method: 'PUT', headers: authHeaders(), body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Erro ao atualizar');
+    } else {
+      const res = await fetch(API + '/appointments', {
+        method: 'POST', headers: authHeaders(), body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Erro ao criar');
+    }
+    closeModal();
+    loadAppointments();
+  } catch (e) {
+    alert('Erro de salvamento. Veja console.');
+    console.error(e);
+  }
+}
+
+// atualizar status
+async function updateStatus(id, status){
+  try {
+    const res = await fetch(API + '/appointments/' + id + '/status', {
+      method: 'PUT', headers: authHeaders(), body: JSON.stringify({ status })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      alert(err.error || 'Erro');
+    }
+    loadAppointments();
+  } catch (e) {
+    console.error(e);
+  }
+}
+</script>
+</body>
+</html>
